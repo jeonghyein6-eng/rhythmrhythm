@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎵 소리 듣고 같은 리듬 찾기</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Pretendard', sans-serif;
+    }
+
+    body{
+      background:linear-gradient(135deg,#dbeafe,#ede9fe);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+    }
+
+    .container{
+      width:100%;
+      max-width:850px;
+      background:white;
+      border-radius:30px;
+      padding:40px;
+      text-align:center;
+      box-shadow:0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    h1{
+      font-size:42px;
+      color:#1e3a8a;
+      margin-bottom:10px;
+    }
+
+    .sub{
+      color:#64748b;
+      margin-bottom:30px;
+      font-size:18px;
+    }
+
+    .top-bar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:30px;
+      font-size:22px;
+      font-weight:bold;
+      color:#334155;
+    }
+
+    .score-box{
+      background:#2563eb;
+      color:white;
+      padding:10px 20px;
+      border-radius:15px;
+    }
+
+    .sound-btn{
+      background:#f59e0b;
+      color:white;
+      border:none;
+      padding:20px 35px;
+      border-radius:20px;
+      font-size:24px;
+      cursor:pointer;
+      transition:0.2s;
+      font-weight:bold;
+      margin-bottom:35px;
+    }
+
+    .sound-btn:hover{
+      background:#d97706;
+      transform:scale(1.05);
+    }
+
+    .choices{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+    }
+
+    .choice-btn{
+      border:none;
+      background:#eff6ff;
+      padding:25px;
+      border-radius:20px;
+      font-size:34px;
+      cursor:pointer;
+      transition:0.2s;
+      font-weight:bold;
+    }
+
+    .choice-btn:hover{
+      background:#dbeafe;
+      transform:scale(1.03);
+    }
+
+    #message{
+      margin-top:30px;
+      font-size:30px;
+      font-weight:bold;
+      min-height:40px;
+    }
+
+    .start-btn{
+      background:#16a34a;
+      color:white;
+      border:none;
+      padding:16px 35px;
+      border-radius:18px;
+      font-size:22px;
+      cursor:pointer;
+      font-weight:bold;
+      margin-bottom:25px;
+      transition:0.2s;
+    }
+
+    .start-btn:hover{
+      background:#15803d;
+      transform:scale(1.05);
+    }
+
+    @media(max-width:600px){
+
+      h1{
+        font-size:32px;
+      }
+
+      .choice-btn{
+        font-size:24px;
+        padding:18px;
+      }
+
+      .top-bar{
+        font-size:18px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>🎵 소리 듣고 같은 리듬 찾기</h1>
+
+    <p class="sub">
+      재생 버튼을 눌러 리듬을 듣고 같은 리듬을 골라보세요!
+    </p>
+
+    <div class="top-bar">
+
+      <div>
+        문제 : <span id="questionNum">0</span> / 10
+      </div>
+
+      <div class="score-box">
+        ⭐ 점수 : <span id="score">0</span>
+      </div>
+
+    </div>
+
+    <button class="start-btn" onclick="startGame()">
+      게임 시작
+    </button>
+
+    <br>
+
+    <button class="sound-btn" onclick="playRhythm()">
+      🔊 리듬 듣기
+    </button>
+
+    <div class="choices">
+
+      <button class="choice-btn" id="c0" onclick="checkAnswer(0)"></button>
+      <button class="choice-btn" id="c1" onclick="checkAnswer(1)"></button>
+      <button class="choice-btn" id="c2" onclick="checkAnswer(2)"></button>
+      <button class="choice-btn" id="c3" onclick="checkAnswer(3)"></button>
+
+    </div>
+
+    <div id="message"></div>
+
+  </div>
+
+  <script>
+
+    const rhythms = [
+      ["♩","♩","♫","♩"],
+      ["♫","♩","♩","♫"],
+      ["♩","♫","♩","♩"],
+      ["♫","♫","♩","♩"],
+      ["♩","𝄽","♩","♫"]
+    ];
+
+    let answer = [];
+    let correctIndex = 0;
+    let score = 0;
+    let question = 0;
+    let playing = false;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function startGame(){
+
+      score = 0;
+      question = 0;
+      playing = true;
+
+      document.getElementById("score").innerText = score;
+      document.getElementById("questionNum").innerText = question;
+      document.getElementById("message").innerText = "";
+
+      newQuestion();
+    }
+
+    function newQuestion(){
+
+      if(question >= 10){
+
+        playing = false;
+
+        document.getElementById("message").innerHTML =
+        "🎉 게임 종료!<br>최종 점수 : " + score + "점";
+
+        return;
+      }
+
+      question++;
+
+      document.getElementById("questionNum").innerText = question;
+
+      answer = rhythms[Math.floor(Math.random()*rhythms.length)];
+
+      correctIndex = Math.floor(Math.random()*4);
+
+      for(let i=0; i<4; i++){
+
+        let rhythm;
+
+        if(i === correctIndex){
+
+          rhythm = answer;
+
+        }else{
+
+          rhythm = rhythms[Math.floor(Math.random()*rhythms.length)];
+        }
+
+        document.getElementById("c"+i).innerText =
+        rhythm.join(" ");
+      }
+    }
+
+    async function playRhythm(){
+
+      for(let i=0; i<answer.length; i++){
+
+        if(answer[i] === "𝄽"){
+
+          await sleep(500);
+
+        }else if(answer[i] === "♫"){
+
+          await beep(250);
+          await beep(250);
+
+        }else{
+
+          await beep(500);
+        }
+
+        await sleep(120);
+      }
+    }
+
+    function beep(duration){
+
+      return new Promise(resolve=>{
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.frequency.value = 440;
+
+        osc.start();
+
+        setTimeout(()=>{
+
+          osc.stop();
+          resolve();
+
+        },duration);
+      });
+    }
+
+    function sleep(ms){
+
+      return new Promise(resolve=>setTimeout(resolve,ms));
+    }
+
+    function checkAnswer(index){
+
+      if(!playing) return;
+
+      if(index === correctIndex){
+
+        score++;
+
+        document.getElementById("message").innerText =
+        "🎉 정답!";
+
+        document.getElementById("message").style.color =
+        "#16a34a";
+
+      }else{
+
+        document.getElementById("message").innerText =
+        "❌ 틀렸어요!";
+
+        document.getElementById("message").style.color =
+        "#dc2626";
+      }
+
+      document.getElementById("score").innerText = score;
+
+      setTimeout(()=>{
+
+        newQuestion();
+
+      },1000);
+    }
+
+  </script>
+
+</body>
+</html>
